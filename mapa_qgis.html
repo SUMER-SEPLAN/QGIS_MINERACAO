@@ -173,7 +173,6 @@ map.options.minZoom = map.getZoom();
         var openPanelButton = document.getElementById('open-panel-btn');
         if (openPanelButton) {
             if (map._loaded) { // Verifica se o mapa já disparou o evento 'load'
-                console.log('Mapa já carregado. Mostrando o botão open-panel-btn imediatamente.');
                 openPanelButton.style.display = 'block';
             } else {
                 map.on('load', function () {

@@ -408,8 +408,19 @@ map.options.minZoom = map.getZoom();
                         <td class="visible-with-data" id="municipios">' + (feature.properties['municipios'] !== null ? autolinker.link(String(feature.properties['municipios']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">Territorio</th>\
-                        <td class="visible-with-data" id="Territorio">' + (feature.properties['Territorio'] !== null ? autolinker.link(String(feature.properties['Territorio']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>anoCriacao</strong><br />' + (feature.properties['anoCriacao'] !== null ? autolinker.link(String(feature.properties['anoCriacao']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Decreto" colspan="2"><strong>Decreto</strong><br />' + (feature.properties['Decreto'] !== null ? autolinker.link(String(feature.properties['Decreto']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2"><strong>COD</strong><br />' + (feature.properties['COD'] !== null ? autolinker.link(String(feature.properties['COD']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Hectares" colspan="2"><strong>Hectares</strong><br />' + (feature.properties['Hectares'] !== null ? autolinker.link(String(feature.properties['Hectares']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Area'] !== null ? autolinker.link(String(feature.properties['Shape_Area']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <td colspan="2">' + (feature.properties['Latitude'] !== null ? autolinker.link(String(feature.properties['Latitude']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
@@ -2211,6 +2222,7 @@ map.options.minZoom = map.getZoom();
 			});
 			layer.bindPopup(content, { maxHeight: 400 });
         }
+
         function style_Municpios_11_0() {
             return {
                 pane: 'pane_Municpios_11',
@@ -2240,7 +2252,7 @@ map.options.minZoom = map.getZoom();
         function pop_Litologiadetalhada_12(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['nome_regia'] !== null ? autolinker.link(String(feature.properties['nome_regia']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2">' + (feature.properties['area'] !== null ? autolinker.link(String(feature.properties['area']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -2251,7 +2263,7 @@ map.options.minZoom = map.getZoom();
         }
 //USAR NO NOVO PROJETO - inicio
 function pop_Litologiadetalhada_12(feature, layer) {
-    var nome = feature.properties['nome_regia'];
+    var nome = feature.properties['area'];
     var imgHtml = '';
     if (nome === 'Curral Novo do Piauí') {
     imgHtml = '<img src="images/curral_novo_piaui.png" alt="Curral Novo do Piauí" style="width:200px;cursor:pointer;" onclick="abrirImagemNoMapa(this.src)"><br>';
@@ -2287,7 +2299,21 @@ function pop_Litologiadetalhada_12(feature, layer) {
     imgHtml = '<img src="images/curimata.png" alt="Curimatá" style="width:200px;cursor:pointer;" onclick="abrirImagemNoMapa(this.src)"><br>';
 } else if (nome === 'Granja') {
     imgHtml = '<img src="images/granja_buriti.png" alt="Buriti dos Lopes" style="width:200px;cursor:pointer;" onclick="abrirImagemNoMapa(this.src)"><br>';
-} 
+} else if (nome === 'Parambu') {
+    imgHtml = '<img src="images/parambu.png" alt="Parambu" style="width:200px;cursor:pointer;" onclick="abrirImagemNoMapa(this.src)"><br>';
+} else if (nome === 'Complexos Santa Filomena e Paulistana') {
+    imgHtml = '<img src="images/complexos_sta_filomena_e_paulistana.png" alt="Complexos Santa Filomena e Paulistana" style="width:200px;cursor:pointer;" onclick="abrirImagemNoMapa(this.src)"><br>';
+} else if (nome === 'Simões') {
+    imgHtml = '<img src="images/simoes.png" alt="Simões" style="width:200px;cursor:pointer;" onclick="abrirImagemNoMapa(this.src)"><br>';
+} else if (nome === 'Crateús') {
+    imgHtml = '<img src="images/crateus.png" alt="Crateús" style="width:200px;cursor:pointer;" onclick="abrirImagemNoMapa(this.src)"><br>';
+} else if (nome === 'Cabeça no Tempo') {
+    imgHtml = '<img src="images/cabeca_no_tempo.png" alt="Cabeça no Tempo" style="width:200px;cursor:pointer;" onclick="abrirImagemNoMapa(this.src)"><br>';
+} else if (nome === 'Avelino Lopes') {
+    imgHtml = '<img src="images/avelino_lopes.png" alt="Avelino Lopes" style="width:200px;cursor:pointer;" onclick="abrirImagemNoMapa(this.src)"><br>';
+} else if (nome === 'Rio Paraim') {
+    imgHtml = '<img src="images/rio_paraim.png" alt="Rio Paraim" style="width:200px;cursor:pointer;" onclick="abrirImagemNoMapa(this.src)"><br>';
+}
     var popupContent = '<b>' + (nome ? nome : '') + '</b><br>' +
         imgHtml;
     var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -2308,7 +2334,7 @@ function pop_Litologiadetalhada_12(feature, layer) {
                 weight: 1.0, 
                 fill: true,
                 fillOpacity: 1,
-                fillColor: 'rgba(0,0,0,0.24705882352941178)',
+                fillColor: 'rgba(22,30,22,0.3254901960784314)',
                 interactive: true,
             }
         }

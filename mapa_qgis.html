@@ -55,6 +55,7 @@
     <body>
         <div id="map">
         </div>
+        </div>
         <!-- USAR NO NOVO PROJETO - inicio botão fechar para mobile-->
          <button id="close-layer-switcher">
   <img src="images/x.png" alt="Fechar" style="height: 24px; width: 24px;">
@@ -2222,16 +2223,13 @@ map.options.minZoom = map.getZoom();
                         <td colspan="2"><strong>Município</strong><br />' + (feature.properties['Município'] !== null ? autolinker.link(String(feature.properties['Município']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2"><strong>Estado</strong><br />' + (feature.properties['Estado'] !== null ? autolinker.link(String(feature.properties['Estado']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>População</strong><br />' + (feature.properties['População'] !== null ? autolinker.link(String(feature.properties['População']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2"><strong>Chave</strong><br />' + (feature.properties['Chave'] !== null ? autolinker.link(String(feature.properties['Chave']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>IDHM</strong><br />' + (feature.properties['IDHM'] !== null ? autolinker.link(String(feature.properties['IDHM']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <td colspan="2"><strong>Alfabetizados</strong><br />' + (feature.properties['Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>População</strong><br />' + (feature.properties['População'] !== null ? autolinker.link(String(feature.properties['População']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <td colspan="2"><strong>Porcentagem de Alfabetizados</strong><br />' + (feature.properties['Porcentagem de Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Porcentagem de Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
@@ -2244,21 +2242,6 @@ map.options.minZoom = map.getZoom();
                     </tr>\
                     <tr>\
                         <td colspan="2"><strong>PIB Per Capita</strong><br />' + (feature.properties['PIB Per Capita'] !== null ? autolinker.link(String(feature.properties['PIB Per Capita']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Nascidos Vivos</strong><br />' + (feature.properties['Nascidos Vivos'] !== null ? autolinker.link(String(feature.properties['Nascidos Vivos']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Taxa Natalidade Mil hab</strong><br />' + (feature.properties['Taxa Natalidade Mil hab'] !== null ? autolinker.link(String(feature.properties['Taxa Natalidade Mil hab']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Obitos Informados</strong><br />' + (feature.properties['Obitos Informados'] !== null ? autolinker.link(String(feature.properties['Obitos Informados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Taxa Mortalidade</strong><br />' + (feature.properties['Taxa Mortalidade'] !== null ? autolinker.link(String(feature.properties['Taxa Mortalidade']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Crescimento Vegetativo</strong><br />' + (feature.properties['Crescimento Vegetativo'] !== null ? autolinker.link(String(feature.properties['Crescimento Vegetativo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -2468,19 +2451,19 @@ map.options.minZoom = map.getZoom();
         function pop_Municpios_12(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
+                        <td colspan="2"><strong>Área KM²</strong><br />' + (feature.properties['Área KM²'] !== null ? autolinker.link(String(feature.properties['Área KM²']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
                         <td colspan="2"><strong>Município</strong><br />' + (feature.properties['Município'] !== null ? autolinker.link(String(feature.properties['Município']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2"><strong>Estado</strong><br />' + (feature.properties['Estado'] !== null ? autolinker.link(String(feature.properties['Estado']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>População</strong><br />' + (feature.properties['População'] !== null ? autolinker.link(String(feature.properties['População']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2"><strong>Chave</strong><br />' + (feature.properties['Chave'] !== null ? autolinker.link(String(feature.properties['Chave']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td colspan="2"><strong>IDHM</strong><br />' + (feature.properties['IDHM'] !== null ? autolinker.link(String(feature.properties['IDHM']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <td colspan="2"><strong>Alfabetizados</strong><br />' + (feature.properties['Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>População</strong><br />' + (feature.properties['População'] !== null ? autolinker.link(String(feature.properties['População']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <td colspan="2"><strong>Porcentagem de Alfabetizados</strong><br />' + (feature.properties['Porcentagem de Alfabetizados'] !== null ? autolinker.link(String(feature.properties['Porcentagem de Alfabetizados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
@@ -2493,21 +2476,6 @@ map.options.minZoom = map.getZoom();
                     </tr>\
                     <tr>\
                         <td colspan="2"><strong>PIB Per Capita</strong><br />' + (feature.properties['PIB Per Capita'] !== null ? autolinker.link(String(feature.properties['PIB Per Capita']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Nascidos Vivos</strong><br />' + (feature.properties['Nascidos Vivos'] !== null ? autolinker.link(String(feature.properties['Nascidos Vivos']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Taxa Natalidade Mil hab</strong><br />' + (feature.properties['Taxa Natalidade Mil hab'] !== null ? autolinker.link(String(feature.properties['Taxa Natalidade Mil hab']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Obitos Informados</strong><br />' + (feature.properties['Obitos Informados'] !== null ? autolinker.link(String(feature.properties['Obitos Informados']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Taxa Mortalidade</strong><br />' + (feature.properties['Taxa Mortalidade'] !== null ? autolinker.link(String(feature.properties['Taxa Mortalidade']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2"><strong>Crescimento Vegetativo</strong><br />' + (feature.properties['Crescimento Vegetativo'] !== null ? autolinker.link(String(feature.properties['Crescimento Vegetativo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);

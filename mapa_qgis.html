@@ -17603,173 +17603,275 @@ modalImg.addEventListener('touchend', function (e) {
 
 <!-- pesquisa por município ou coordenada -->
 <script>
-        (function() {
-            // Variável para guardar o marcador da busca por coordenada
-            var searchMarker = null;
+    (function() {
+        // --- Variáveis Globais do Script ---
+        var searchMarker = null;
+        var municipioSearchIndex = []; // Nosso índice de busca
+        var searchInput = null; // Referência ao input
+        var suggestionsContainer = null; // Referência à lista de sugestões
 
-            // 1. Criar um novo Controle Leaflet
-            var SearchControl = L.Control.extend({
-                options: {
-                    position: 'topleft' 
-                },
-                onAdd: function (map) {
-                    var container = L.DomUtil.create('div', 'leaflet-bar leaflet-control leaflet-control-search');
-                    var button = L.DomUtil.create('a', 'leaflet-control-search-button', container);
-                    button.innerHTML = '&#x1F50D;';
-                    button.href = '#';
-                    button.role = 'button';
-                    button.title = 'Pesquisar';
-                    var input = L.DomUtil.create('input', 'leaflet-control-search-input', container);
-                    input.type = 'text';
-                    input.placeholder = 'município, coord...'; 
-                    L.DomEvent.disableClickPropagation(container);
-                    L.DomEvent.on(container, 'mousewheel', L.DomEvent.stopPropagation);
-                    L.DomEvent.on(button, 'click', function (e) {
-                        L.DomEvent.stop(e);
-                        input.classList.toggle('active');
-                        if (input.classList.contains('active')) {
-                            input.focus();
-                        }
+        // =============================================================
+        // FUNÇÕES AUXILIARES
+        // =============================================================
+        
+        /**
+         * Normaliza uma string (minúsculas, sem acentos)
+         */
+        function normalizeString(str) {
+            if (typeof str !== 'string') return '';
+            return str.toLowerCase()
+                      .normalize("NFD")
+                      .replace(/[\u0300-\u036f]/g, "");
+        }
+
+        /**
+         * Converte Graus, Minutos, Segundos (DMS) para Graus Decimais (DD)
+         */
+        function parseDMSToDD(degrees, minutes, seconds, direction) {
+            var dd = parseFloat(degrees) + (parseFloat(minutes) / 60) + (parseFloat(seconds) / 3600);
+            if (direction === 'S' || direction === 'O' || direction === 'W') {
+                dd = dd * -1;
+            }
+            return dd;
+        }
+
+        /**
+         * Converte Graus, Minutos Decimais (DMM) para Graus Decimais (DD)
+         */
+        function parseDMMToDD(degrees, minutes, direction) {
+            var dd = parseFloat(degrees) + (parseFloat(minutes) / 60);
+            if (direction === 'S' || direction === 'O' || direction === 'W') {
+                dd = dd * -1;
+            }
+            return dd;
+        }
+
+        /**
+         * Constrói o índice de busca de municípios para autocomplete
+         */
+        function buildSearchIndex() {
+            var propertyName = 'NM_MUN';
+            if (typeof layer_Standard_2 === 'undefined') {
+                console.error("Erro: layer_Standard_2 não está definida. A busca por município não funcionará.");
+                return;
+            }
+            
+            layer_Standard_2.eachLayer(function (layer) {
+                if (layer.feature.properties && typeof layer.feature.properties[propertyName] === 'string') {
+                    var nome = layer.feature.properties[propertyName];
+                    municipioSearchIndex.push({
+                        nome: nome,
+                        nomeNormalizado: normalizeString(nome),
+                        bounds: layer.getBounds()
                     });
-                    L.DomEvent.on(input, 'keydown', function (e) {
-                        if (e.keyCode == 13) {
-                            L.DomEvent.stop(e);
-                            handleSearch(input.value);
-                            input.classList.remove('active');
-                        }
-                    });
-                    return container;
                 }
             });
+            // console.log("Índice de busca de municípios construído:", municipioSearchIndex.length, "itens");
+        }
 
-            // 2. Adicionar o controle ao mapa
-            map.addControl(new SearchControl());
+        /**
+         * Mostra as sugestões de autocomplete
+         */
+        function showSuggestions(query) {
+            suggestionsContainer.innerHTML = ''; // Limpa antigas
+            var normalizedQuery = normalizeString(query);
 
-            
-            // =============================================================
-            // NOVAS FUNÇÕES AUXILIARES PARA CONVERSÃO DE COORDENADAS
-            // =============================================================
-
-            /**
-             * Converte Graus, Minutos, Segundos (DMS) para Graus Decimais (DD)
-             */
-            function parseDMSToDD(degrees, minutes, seconds, direction) {
-                var dd = parseFloat(degrees) + (parseFloat(minutes) / 60) + (parseFloat(seconds) / 3600);
-                // Multiplica por -1 se for Sul (S) ou Oeste (W ou O)
-                if (direction === 'S' || direction === 'O' || direction === 'W') {
-                    dd = dd * -1;
-                }
-                return dd;
+            if (normalizedQuery.length < 3) {
+                suggestionsContainer.style.display = 'none';
+                return;
             }
 
-            /**
-             * Converte Graus, Minutos Decimais (DMM) para Graus Decimais (DD)
-             */
-            function parseDMMToDD(degrees, minutes, direction) {
-                var dd = parseFloat(degrees) + (parseFloat(minutes) / 60);
-                if (direction === 'S' || direction === 'O' || direction === 'W') {
-                    dd = dd * -1;
-                }
-                return dd;
+            var results = municipioSearchIndex.filter(function(item) {
+                return item.nomeNormalizado.includes(normalizedQuery);
+            });
+
+            if (results.length === 0) {
+                suggestionsContainer.style.display = 'none';
+                return;
             }
 
-
-            // 3. Função principal que processa a busca (VERSÃO MULTI-FORMATO)
-            function handleSearch(query) {
+            results.slice(0, 10).forEach(function(result) { // Limita a 10 resultados
+                var item = L.DomUtil.create('div', 'leaflet-control-search-suggestion-item', suggestionsContainer);
+                item.textContent = result.nome;
                 
-                var rawQuery = (typeof query === 'string' ? query.trim() : '');
+                // 'mousedown' é usado em vez de 'click' para disparar ANTES do 'focusout' do input
+                L.DomEvent.on(item, 'mousedown', function(e) {
+                    L.DomEvent.stop(e);
+                    map.fitBounds(result.bounds);
+                    clearSearch();
+                });
+            });
 
-                if (searchMarker) {
-                    map.removeLayer(searchMarker);
-                    searchMarker = null;
-                }
+            suggestionsContainer.style.display = 'block';
+        }
 
-                // Expressões Regulares para cada formato (case-insensitive - flag 'i')
+        /**
+         * Limpa o campo de busca e esconde sugestões
+         */
+        function clearSearch() {
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.classList.remove('active');
+            }
+            if (suggestionsContainer) {
+                suggestionsContainer.innerHTML = '';
+                suggestionsContainer.style.display = 'none';
+            }
+            if (searchMarker) {
+                map.removeLayer(searchMarker);
+                searchMarker = null;
+            }
+        }
+        
+
+        // =============================================================
+        // LÓGICA DO CONTROLE DE BUSCA
+        // =============================================================
+
+        // 1. Criar um novo Controle Leaflet
+        var SearchControl = L.Control.extend({
+            options: {
+                position: 'topleft' 
+            },
+            onAdd: function (map) {
+                var container = L.DomUtil.create('div', 'leaflet-bar leaflet-control leaflet-control-search');
                 
-                // Ex: 5° 5' 21.12" S, 42° 48' 7.12" W
-                var dmsRegex = /^\s*(\d+)[° ]\s*(\d+)[ ']\s*(\d*\.?\d*)[" ]\s*([NS])\s*[, ]\s*(\d+)[° ]\s*(\d+)[ ']\s*(\d*\.?\d*)[" ]\s*([LEOW])\s*$/i;
+                var button = L.DomUtil.create('a', 'leaflet-control-search-button', container);
+                button.innerHTML = '&#x1F50D;';
+                button.href = '#';
+                button.role = 'button';
+                button.title = 'Pesquisar';
                 
-                // Ex: 5° 5.352' S, 42° 48.1187' W
-                var dmmRegex = /^\s*(\d+)[° ]\s*(\d+\.?\d*)[ ']\s*([NS])\s*[, ]\s*(\d+)[° ]\s*(\d+\.?\d*)[ ']\s*([LEOW])\s*$/i;
+                searchInput = L.DomUtil.create('input', 'leaflet-control-search-input', container);
+                searchInput.type = 'text';
+                searchInput.placeholder = 'município, coord...'; 
                 
-                // Ex: -5.0892 -42.8019
-                var ddRegex = /^\(?\s*(-?\d+\.?\d*)\s*[, ]\s*(-?\d+\.?\d*)\s*\)?$/;
+                // --- NOVO CONTAINER DE SUGESTÕES ---
+                suggestionsContainer = L.DomUtil.create('div', 'leaflet-control-search-suggestions', container);
 
-                var dmsMatch = rawQuery.match(dmsRegex);
-                var dmmMatch = rawQuery.match(dmmRegex);
-                var ddMatch = rawQuery.match(ddRegex);
-
-                var lat = NaN;
-                var lon = NaN;
-
-                try {
-                    if (dmsMatch) {
-                        // --- LÓGICA 1: DMS (Graus, Minutos, Segundos) ---
-                        var latD = dmsMatch[1], latM = dmsMatch[2], latS = dmsMatch[3], latDir = dmsMatch[4].toUpperCase();
-                        var lonD = dmsMatch[5], lonM = dmsMatch[6], lonS = dmsMatch[7], lonDir = dmsMatch[8].toUpperCase();
-                        
-                        lat = parseDMSToDD(latD, latM, latS, latDir);
-                        lon = parseDMSToDD(lonD, lonM, lonS, lonDir);
-
-                    } else if (dmmMatch) {
-                        // --- LÓGICA 2: DMM (Graus, Minutos Decimais) ---
-                        var latD = dmmMatch[1], latM = dmmMatch[2], latDir = dmmMatch[3].toUpperCase();
-                        var lonD = dmmMatch[4], lonM = dmmMatch[5], lonDir = dmmMatch[6].toUpperCase();
-
-                        lat = parseDMMToDD(latD, latM, latDir);
-                        lon = parseDMMToDD(lonD, lonM, lonDir);
-                        
-                    } else if (ddMatch) {
-                        // --- LÓGICA 3: DD (Graus Decimais) ---
-                        lat = parseFloat(ddMatch[1]);
-                        lon = parseFloat(ddMatch[2]);
-                    }
-
-                    // Se alguma das lógicas acima funcionou, lat e lon serão números
-                    if (!isNaN(lat) && !isNaN(lon)) {
-                        
-                        var latlng = L.latLng(lat, lon);
-                        searchMarker = L.marker(latlng).addTo(map);
-                        map.setView(latlng, 15); // Zoom 15
-                    
-                    } 
-                    // --- LÓGICA 4: Busca por Município ---
-                    else if (rawQuery.length > 0) {
-                        var found = false;
-                        var propertyName = 'Município'; 
-
-                        var normalizedQuery = rawQuery.toLowerCase()
-                                                      .normalize("NFD")
-                                                      .replace(/[\u0300-\u036f]/g, "");
-                        
-                        layer_Municpios_14.eachLayer(function (layer) { 
-                            if (layer.feature.properties && typeof layer.feature.properties[propertyName] === 'string') {
-                                var municipioNosDados = layer.feature.properties[propertyName];
-                                var normalizedMunicipio = municipioNosDados.toLowerCase()
-                                                                           .normalize("NFD")
-                                                                           .replace(/[\u0300-\u036f]/g, "");
-
-                                if (normalizedMunicipio.includes(normalizedQuery)) {
-                                    map.fitBounds(layer.getBounds());
-                                    found = true;
-                                }
-                            }
-                        });
-                        
-                        if (!found) {
-                            alert('Município ou coordenada "' + rawQuery + '" não encontrado(a) ou em formato inválido.');
-                        }
+                L.DomEvent.disableClickPropagation(container);
+                L.DomEvent.on(container, 'mousewheel', L.DomEvent.stopPropagation);
+                
+                L.DomEvent.on(button, 'click', function (e) {
+                    L.DomEvent.stop(e);
+                    searchInput.classList.toggle('active');
+                    if (searchInput.classList.contains('active')) {
+                        searchInput.focus();
                     } else {
-                        alert('Por favor, insira um termo de pesquisa.');
+                        clearSearch();
                     }
-                } catch (e) {
-                    console.error("Erro ao processar busca:", e);
-                    alert('Erro ao processar sua busca. Verifique o formato.');
-                }
+                });
+                
+                // --- NOVO EVENTO: 'input' (a cada letra digitada) ---
+                L.DomEvent.on(searchInput, 'input', function (e) {
+                    showSuggestions(searchInput.value);
+                });
+
+                // --- EVENTO 'keydown' (para 'Enter') ---
+                L.DomEvent.on(searchInput, 'keydown', function (e) {
+                    if (e.keyCode == 13) { // Enter
+                        L.DomEvent.stop(e);
+                        handleSearch(searchInput.value); // Função principal de busca
+                        clearSearch(); // Limpa tudo após o Enter
+                    }
+                });
+
+                // --- NOVO EVENTO: 'focusout' (para esconder a lista) ---
+                L.DomEvent.on(searchInput, 'focusout', function(e) {
+                    // Dá um pequeno atraso para permitir que o clique no item da sugestão funcione
+                    setTimeout(function() {
+                        if (suggestionsContainer) {
+                            suggestionsContainer.style.display = 'none';
+                        }
+                    }, 200); 
+                });
+
+                return container;
+            }
+        });
+
+        // 2. Adicionar o controle ao mapa
+        map.addControl(new SearchControl());
+
+        // 3. Construir o índice de busca DEPOIS que o controle foi adicionado
+        buildSearchIndex();
+
+
+        // 4. Função principal que processa a busca (ao pressionar Enter)
+        function handleSearch(query) {
+            
+            var rawQuery = (typeof query === 'string' ? query.trim() : '');
+
+            if (searchMarker) {
+                map.removeLayer(searchMarker);
+                searchMarker = null;
             }
 
-        })(); // Fim da função auto-executável
-    </script>
+            var dmsRegex = /^\s*(\d+)[° ]\s*(\d+)[ ']\s*(\d*\.?\d*)[" ]\s*([NS])\s*[, ]\s*(\d+)[° ]\s*(\d+)[ ']\s*(\d*\.?\d*)[" ]\s*([LEOW])\s*$/i;
+            var dmmRegex = /^\s*(\d+)[° ]\s*(\d+\.?\d*)[ ']\s*([NS])\s*[, ]\s*(\d+)[° ]\s*(\d+\.?\d*)[ ']\s*([LEOW])\s*$/i;
+            var ddRegex = /^\(?\s*(-?\d+\.?\d*)\s*[, ]\s*(-?\d+\.?\d*)\s*\)?$/;
+
+            var dmsMatch = rawQuery.match(dmsRegex);
+            var dmmMatch = rawQuery.match(dmmRegex);
+            var ddMatch = rawQuery.match(ddRegex);
+
+            var lat = NaN;
+            var lon = NaN;
+
+            try {
+                if (dmsMatch) {
+                    // --- LÓGICA 1: DMS ---
+                    var latD = dmsMatch[1], latM = dmsMatch[2], latS = dmsMatch[3], latDir = dmsMatch[4].toUpperCase();
+                    var lonD = dmsMatch[5], lonM = dmsMatch[6], lonS = dmsMatch[7], lonDir = dmsMatch[8].toUpperCase();
+                    lat = parseDMSToDD(latD, latM, latS, latDir);
+                    lon = parseDMSToDD(lonD, lonM, lonS, lonDir);
+
+                } else if (dmmMatch) {
+                    // --- LÓGICA 2: DMM ---
+                    var latD = dmmMatch[1], latM = dmmMatch[2], latDir = dmmMatch[3].toUpperCase();
+                    var lonD = dmmMatch[4], lonM = dmmMatch[5], lonDir = dmmMatch[6].toUpperCase();
+                    lat = parseDMMToDD(latD, latM, latDir);
+                    lon = parseDMMToDD(lonD, lonM, lonDir);
+                    
+                } else if (ddMatch) {
+                    // --- LÓGICA 3: DD ---
+                    lat = parseFloat(ddMatch[1]);
+                    lon = parseFloat(ddMatch[2]);
+                }
+
+                if (!isNaN(lat) && !isNaN(lon)) {
+                    // --- SUCESSO NA BUSCA POR COORDENADA ---
+                    var latlng = L.latLng(lat, lon);
+                    searchMarker = L.marker(latlng).addTo(map);
+                    map.setView(latlng, 15); // Zoom 15
+                    return; // Para a execução aqui
+                
+                } 
+                // --- LÓGICA 4: Busca por Município (ao pressionar Enter) ---
+                else if (rawQuery.length > 0) {
+                    var normalizedQuery = normalizeString(rawQuery);
+                    
+                    // Procura no índice a primeira correspondência
+                    var found = municipioSearchIndex.find(function(item) {
+                        return item.nomeNormalizado.includes(normalizedQuery);
+                    });
+
+                    if (found) {
+                        map.fitBounds(found.bounds);
+                    } else {
+                        alert('Município ou coordenada "' + rawQuery + '" não encontrado(a) ou em formato inválido.');
+                    }
+                } else {
+                    alert('Por favor, insira um termo de pesquisa.');
+                }
+            } catch (e) {
+                console.error("Erro ao processar busca:", e);
+                alert('Erro ao processar sua busca. Verifique o formato.');
+            }
+        }
+
+    })(); // Fim da função auto-executável
+</script>
     <script>
         (function() {
             

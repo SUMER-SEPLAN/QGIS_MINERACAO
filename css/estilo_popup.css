@@ -161,11 +161,34 @@
         font-size: 0.95em;
     }
 }
-/* NOVO BLOCO - Ajuste para quando o conteúdo é apenas a imagem */
-.info-wrapper img {
-    display: block; /* Garante que a imagem se comporte como bloco */
-    width: 100%;    /* Garante que ocupe 100% da largura do pai */
-    height: auto;
-    margin: 0;      /* Remove qualquer margem residual */
-    padding: 0;     /* Remove qualquer padding residual */
+/* --- Remove o contorno azul ao clicar no polígono --- */
+.leaflet-interactive:focus {
+    outline: none !important;
+}
+/* ======================================================= */
+/* ESTILO ADAPTADO PARA O TOOLTIP (MOUSEOVER)       */
+/* ======================================================= */
+
+/* Aplica os estilos principais (fundo, borda, sombra) 
+   ao nosso tooltip customizado */
+.meu-tooltip-estilizado.leaflet-tooltip {
+    background: #ffffff; /* Fundo branco */
+    color: #333333; /* Cor do texto */
+    border: 2px solid #ffffff; /* Borda preta de 2px */
+    border-radius: 8px; /* Bordas arredondadas */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); /* Sombra suave */
+    
+    /* Aplica o preenchimento e fonte do seu popup */
+    padding: 10px 15px; /* Margens internas (do .leaflet-popup-content) */
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Esconde o "rabicho" (ponteiro) do tooltip */
+.meu-tooltip-estilizado.leaflet-tooltip-top::before,
+.meu-tooltip-estilizado.leaflet-tooltip-bottom::before,
+.meu-tooltip-estilizado.leaflet-tooltip-left::before,
+.meu-tooltip-estilizado.leaflet-tooltip-right::before {
+    visibility: hidden;
 }

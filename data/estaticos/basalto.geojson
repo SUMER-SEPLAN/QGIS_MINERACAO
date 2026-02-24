@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "basalto",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "PROCESSO": "803048/1998", "NUMERO": 803048, "ANO": 1998, "AREA_HA": 13.79, "ID": "{CE43435F-0C85-4FD8-B71E-C336BA192731}", "FASE": "CONCESSÃO DE LAVRA", "ULT_EVENTO": "1076 - CONC LAV/RAL ART PROTOC EM 25/03/2025", "NOME": "MINOR - MINERACAO DO NORDESTE LTDA", "SUBS": "BASALTO", "USO": "Demais substâncias", "UF": "PI", "DSProcesso": "803.048/1998" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ -42.652963247999935, -5.44487113699995, 0.0 ], [ -42.64849404499995, -5.444871139999918, 0.0 ], [ -42.648494046999929, -5.447388657999909, 0.0 ], [ -42.652963248999924, -5.447388654999941, 0.0 ], [ -42.652963247999935, -5.44487113699995, 0.0 ] ] ] } }
+]
+}
